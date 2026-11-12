@@ -1,0 +1,33 @@
+[project]
+name = "kure-server"
+version = "0.1.0"
+description = "KURE-v3 임베딩 서버 (공식 KURE API 호환 /v1/embeddings)"
+readme = "README.md"
+authors = [
+    { name = "TeiNam", email = "teinam@rastalion.dev" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi>=0.162.5",
+    "httpx>=0.28.1",
+    "numpy>=2.5.4",
+    "sentence-transformers>=6.3.0",
+    "torch>=2.15.0",
+    "uvicorn>=0.54.0",
+]
+
+[project.scripts]
+kure-server = "kure_server.__main__:main"
+
+[build-system]
+requires = ["uv_build>=0.13.5,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+markers = ["model: 실제 KURE-v3 로드 필요", "official: 공식 API 키 필요"]
+addopts = "-m 'not model and not official'"
