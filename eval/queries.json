@@ -1,0 +1,275 @@
+[
+  {
+    "id": "q01",
+    "type": "semantic",
+    "query": "병든 아내가 말리는데도 일하러 나가는 남편",
+    "gold": [
+      "unsu-03",
+      "unsu-04"
+    ],
+    "note": "아내의 만류와 남편의 외면"
+  },
+  {
+    "id": "q02",
+    "type": "lexical",
+    "query": "추어탕에 빈대떡 놓인 선술집 장면",
+    "gold": [
+      "unsu-12"
+    ],
+    "note": "선술집 안주 묘사"
+  },
+  {
+    "id": "q03",
+    "type": "dialogue",
+    "query": "설렁탕을 사다놓았는데 왜 못 먹느냐며 울던 장면",
+    "gold": [
+      "unsu-19"
+    ],
+    "note": "마지막 독백"
+  },
+  {
+    "id": "q04",
+    "type": "semantic",
+    "query": "남자를 조심하라 훈계하다 꿇어앉아 눈물로 기도하는 선생",
+    "gold": [
+      "bsagam-03"
+    ],
+    "note": "설교 후 기도"
+  },
+  {
+    "id": "q05",
+    "type": "lexical",
+    "query": "태훈씨 경숙씨 속삭이던 밤중 목소리",
+    "gold": [
+      "bsagam-05"
+    ],
+    "note": "두 이름이 나오는 대사"
+  },
+  {
+    "id": "q06",
+    "type": "dialogue",
+    "query": "정말이에요? 나를 그렇게 사랑하셔요 하던 대목",
+    "gold": [
+      "bsagam-09"
+    ],
+    "note": "편지를 문지르며 하는 일인극 대사"
+  },
+  {
+    "id": "q07",
+    "type": "lexical",
+    "query": "칠보단장 사인교 타고 온 새색시",
+    "gold": [
+      "gamja-09"
+    ],
+    "note": "새색시 도착 장면"
+  },
+  {
+    "id": "q08",
+    "type": "semantic",
+    "query": "죽은 사람을 병사로 꾸미려 뒷돈이 오가는 장면",
+    "gold": [
+      "gamja-11"
+    ],
+    "note": "돈으로 사망 진단 무마"
+  },
+  {
+    "id": "q09",
+    "type": "dialogue",
+    "query": "나한테 들킨 다음엔 꿔주고야 말걸요 하던 대사",
+    "gold": [
+      "gamja-06"
+    ],
+    "note": "거지에게 돈 꾸라 조르는 대사"
+  },
+  {
+    "id": "q10",
+    "type": "dialogue",
+    "query": "이십 년이나 밥 먹구 그걸 못 치워 하던 부부싸움",
+    "gold": [
+      "gamja-02"
+    ],
+    "note": "남편의 핀잔 대사"
+  },
+  {
+    "id": "q11",
+    "type": "lexical",
+    "query": "욕필이라고 손가락질 받던 배참봉댁 마름",
+    "gold": [
+      "bombom-04"
+    ],
+    "note": "장인 별명과 마름 설명"
+  },
+  {
+    "id": "q12",
+    "type": "dialogue",
+    "query": "성례시켜 달라고 하지 뭘 어떡하냐며 쏘아붙이던 대사",
+    "gold": [
+      "bombom-09"
+    ],
+    "note": "소녀가 쏘아붙이는 대사"
+  },
+  {
+    "id": "q13",
+    "type": "semantic",
+    "query": "안 예뻐도 복스럽게 생긴 아내감에 흐뭇해하는 장면",
+    "gold": [
+      "bombom-08"
+    ],
+    "note": "점순이 외모 묘사"
+  },
+  {
+    "id": "q14",
+    "type": "semantic",
+    "query": "맞다 못한 청년이 처가 어른을 비탈로 밀어 굴리는 장면",
+    "gold": [
+      "bombom-19"
+    ],
+    "note": "장인을 밭으로 떠밀어 굴림"
+  },
+  {
+    "id": "q15",
+    "type": "lexical",
+    "query": "궐련 물부리로 닭에게 고추장물을 먹이던 일",
+    "gold": [
+      "dongbaek-09"
+    ],
+    "note": "물부리로 고추장물 먹임"
+  },
+  {
+    "id": "q16",
+    "type": "lexical",
+    "query": "산기슭 바위 틈에서 호드기를 불던 계집애",
+    "gold": [
+      "dongbaek-10",
+      "dongbaek-11"
+    ],
+    "note": "호드기 부는 장면 두 청크에 걸침"
+  },
+  {
+    "id": "q17",
+    "type": "dialogue",
+    "query": "닭 죽은 건 걱정 마, 안 이를 테니 하던 말",
+    "gold": [
+      "dongbaek-12"
+    ],
+    "note": "결말 직전 대사"
+  },
+  {
+    "id": "q18",
+    "type": "semantic",
+    "query": "보란 듯이 내 가축을 때려가며 약 올리는 이웃 소녀",
+    "gold": [
+      "dongbaek-04",
+      "dongbaek-05"
+    ],
+    "note": "씨암탉 패기, 05로 이어짐"
+  },
+  {
+    "id": "q19",
+    "type": "lexical",
+    "query": "강릉집 피마에게서 난 나귀 새끼 이야기",
+    "gold": [
+      "memil-15"
+    ],
+    "note": "강릉집 피마"
+  },
+  {
+    "id": "q20",
+    "type": "lexical",
+    "query": "물방앗간에서 성 서방네 처녀를 만났다는 이야기",
+    "gold": [
+      "memil-10"
+    ],
+    "note": "회상의 핵심 인물/장소"
+  },
+  {
+    "id": "q21",
+    "type": "dialogue",
+    "query": "아버지는 없고 피붙이라곤 어머니 하나뿐이라던 대답",
+    "gold": [
+      "memil-12"
+    ],
+    "note": "동이의 신상 대답"
+  },
+  {
+    "id": "q22",
+    "type": "semantic",
+    "query": "물에 빠진 늙은 장사꾼을 젊은이가 업고 건너는 장면",
+    "gold": [
+      "memil-14"
+    ],
+    "note": "동이가 허 생원을 업음"
+  },
+  {
+    "id": "q23",
+    "type": "lexical",
+    "query": "담배 가게에서 마코 대신 해태를 달라던 객기",
+    "gold": [
+      "readymade-12"
+    ],
+    "note": "마코/해태 장면"
+  },
+  {
+    "id": "q24",
+    "type": "semantic",
+    "query": "취업 청탁 온 청년이 따지자 높은 사람이 더듬는 장면",
+    "gold": [
+      "readymade-02"
+    ],
+    "note": "K사장이 대답을 못 함"
+  },
+  {
+    "id": "q25",
+    "type": "dialogue",
+    "query": "신문사가 구제기관이냐, 남 사정 어쩌란 말이냐던 대사",
+    "gold": [
+      "readymade-06"
+    ],
+    "note": "C가 전한 사장의 말"
+  },
+  {
+    "id": "q26",
+    "type": "semantic",
+    "query": "푼돈에도 자고 가겠다는 여자에게 돈 다 던지고 뛰쳐나옴",
+    "gold": [
+      "readymade-29"
+    ],
+    "note": "이십 전 장면"
+  },
+  {
+    "id": "q27",
+    "type": "dialogue",
+    "query": "봄이 발밑에서 짓밟히느라고 아야 소리 나더라던 농담",
+    "gold": [
+      "readymade-22"
+    ],
+    "note": "M의 농담"
+  },
+  {
+    "id": "q28",
+    "type": "lexical",
+    "query": "방원이 모루돌멩이를 집어 내리치던 장면",
+    "gold": [
+      "mulle-14"
+    ],
+    "note": "모루돌멩이로 내리침"
+  },
+  {
+    "id": "q29",
+    "type": "semantic",
+    "query": "아이 낳으면 재산 다 주겠다며 남의 아내 꾀는 늙은이",
+    "gold": [
+      "mulle-03"
+    ],
+    "note": "후사 약속으로 유혹"
+  },
+  {
+    "id": "q30",
+    "type": "dialogue",
+    "query": "은가락지 은비녀 하나 사줘 봤냐고 대들던 아내 대사",
+    "gold": [
+      "mulle-06"
+    ],
+    "note": "아내의 불평 대사"
+  }
+]
