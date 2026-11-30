@@ -1,4 +1,5 @@
-"""공식 KURE-v3 API 응답을 fixture 로 수집한다. 키는 환경변수 KURE_API_KEY 에서만 읽는다."""
+"""공식 KURE API(v3 임베딩·sparse-base·reranker-nano) 응답을 fixture 로 수집한다. 키는 환경변수 KURE_API_KEY 에서만 읽는다."""
+import argparse
 import json
 import math
 import os
@@ -8,9 +9,14 @@ from pathlib import Path
 
 import httpx
 
-URL = "https://kure.kullm.ai/api/v1/embeddings"
-OUT = Path(__file__).resolve().parent.parent / "tests" / "fixtures" / "official_v3.json"
+BASE_URL = "https://kure.kullm.ai/api/v1"
+URL = f"{BASE_URL}/embeddings"
+FIXTURES = Path(__file__).resolve().parent.parent / "tests" / "fixtures"
+OUT = FIXTURES / "official_v3.json"
+OUT_SPARSE = FIXTURES / "official_sparse_base.json"
+OUT_RERANK = FIXTURES / "official_reranker_nano.json"
 MAX_RETRIES = 5
+PACE_SECONDS = 1.0  # sparse/rerank 수집은 분당 60회 제한을 피하려고 요청 간격을 둔다
 
 # 짧은 질의 3, 문장 4, 500자 이상 문단 2, 영문 혼합 문장 1
 _PARAGRAPH_A = (
@@ -42,32 +48,155 @@ SAMPLES = [
 INPUT_TYPES = ["query", "document", None]
 
 
-def post(client: httpx.Client, headers: dict, payload: dict) -> dict:
-    """429 이면 retry-after 만큼 기다렸다가 재시도한다."""
+def _send(client: httpx.Client, headers: dict, url: str, payload: dict, pace: float = 0.0) -> httpx.Response:
+    """429 이면 retry-after 만큼 기다렸다가 재시도하고, 그 외 응답은 그대로 돌려준다."""
     for _ in range(MAX_RETRIES):
-        resp = client.post(URL, headers=headers, json=payload)
+        resp = client.post(url, headers=headers, json=payload)
         if resp.status_code == 429:
             time.sleep(float(resp.headers.get("retry-after", "2")) + 0.5)
             continue
-        if resp.status_code != 200:
-            # 본문만 출력 (헤더/키 노출 방지)
-            raise RuntimeError(f"HTTP {resp.status_code}: {resp.text[:300]}")
-        return resp.json()
+        time.sleep(pace)
+        return resp
     raise RuntimeError("429 재시도 한도 초과")
 
 
-def main() -> None:
-    headers = {"Authorization": f"Bearer {os.environ['KURE_API_KEY']}"}
-    assert all(len(s) >= 500 for s in (SAMPLES[7], SAMPLES[8])), "문단은 500자 이상이어야 한다"
+def post(client: httpx.Client, headers: dict, url: str, payload: dict, pace: float = 0.0) -> dict:
+    resp = _send(client, headers, url, payload, pace)
+    if resp.status_code != 200:
+        # 본문만 출력 (헤더/키 노출 방지)
+        raise RuntimeError(f"HTTP {resp.status_code}: {resp.text[:300]}")
+    return resp.json()
 
-    with httpx.Client(timeout=60) as client:
+
+def probe(client: httpx.Client, headers: dict, url: str, name: str, payload: dict) -> dict:
+    """edge case 용: 4xx 도 예외 없이 상태·error.code·error.param 을 기록한다."""
+    resp = _send(client, headers, url, payload, PACE_SECONDS)
+    if resp.status_code >= 500:
+        raise RuntimeError(f"HTTP {resp.status_code}: {resp.text[:300]}")
+    body = resp.json()
+    err = body.get("error") if isinstance(body, dict) and isinstance(body.get("error"), dict) else {}
+    entry = {
+        "name": name, "request": payload, "status": resp.status_code,
+        "error_code": err.get("code"), "error_param": err.get("param"),
+    }
+    entry["response"] = body  # 200 이면 응답 전체, 4xx 이면 오류 본문
+    return entry
+
+
+def models_entry(client: httpx.Client, headers: dict, model: str) -> dict:
+    resp = client.get(f"{BASE_URL}/models", headers=headers)
+    if resp.status_code != 200:
+        raise RuntimeError(f"HTTP {resp.status_code}: {resp.text[:300]}")
+    entries = resp.json()["data"]
+    return next(m for m in entries if m.get("id") == model)
+
+
+def _long_text(unit: str, target_chars: int) -> str:
+    return (unit * (target_chars // len(unit) + 1))[:target_chars]
+
+
+def _write(path: Path, fixture: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(fixture, ensure_ascii=False))
+    print(f"저장 완료: {path}")
+
+
+def collect_sparse(client: httpx.Client, headers: dict) -> None:
+    url = f"{BASE_URL}/sparse-embeddings"
+    model = "kure-sparse-base"
+
+    def req(**kw) -> dict:
+        return post(client, headers, url, {"model": model, **kw}, PACE_SECONDS)
+
+    single = [
+        {"text_index": i, "input_type": it,
+         "response": req(input=text, input_type=it, return_tokens=True)}
+        for i, text in enumerate(SAMPLES) for it in ("query", "document")
+    ]
+    idx = list(range(8))
+    batch = {"text_indices": idx, "input_type": "document",
+             "response": req(input=[SAMPLES[i] for i in idx], input_type="document", return_tokens=False)}
+    max_nnz = {"text_index": 7, "input_type": "document", "max_nnz": 20,
+               "response": req(input=SAMPLES[7], input_type="document", max_nnz=20)}
+    long_text = _long_text(SAMPLES[7] + " " + SAMPLES[8] + " ", 25000)
+    long = {"text": long_text, "input_type": "document",
+            "response": req(input=long_text, input_type="document")}
+
+    base = {"model": model, "input": SAMPLES[0], "input_type": "query"}
+    without_type = {k: v for k, v in base.items() if k != "input_type"}
+    cases = [
+        ("input_type 누락", without_type),
+        ("input_type passage", {**base, "input_type": "passage"}),
+        ("max_nnz 0", {**base, "max_nnz": 0}),
+        ("input 빈 문자열", {**base, "input": ""}),
+        ("input 빈 배열", {**base, "input": []}),
+        ("input 9개", {**base, "input": [f"문장 {i}" for i in range(9)]}),
+    ]
+    edge_cases = [probe(client, headers, url, n, p) for n, p in cases]
+
+    _write(OUT_SPARSE, {
+        "collected_at": datetime.now(timezone.utc).isoformat(), "model": model, "samples": SAMPLES,
+        "models_entry": models_entry(client, headers, model),
+        "single": single, "batch": batch, "max_nnz": max_nnz, "long": long, "edge_cases": edge_cases,
+    })
+
+    assert len(single) == 20
+    for s in single:
+        r = s["response"]["data"][0]
+        assert all(v > 0 for v in r["values"]) and r["indices"] == sorted(r["indices"])
+
+
+def collect_rerank(client: httpx.Client, headers: dict) -> None:
+    url = f"{BASE_URL}/rerank"
+    model = "kure-reranker-nano"
+    query = "한국어 임베딩 모델을 이용한 문서 검색"
+    docs = SAMPLES[:8]
+
+    def req(**kw) -> dict:
+        return post(client, headers, url, {"model": model, **kw}, PACE_SECONDS)
+
+    full_req = {"return_documents": True}
+    full = {"request": full_req, "response": req(query=query, documents=docs, **full_req)}
+    top_req = {"top_n": 3}
+    top_n = {"request": top_req, "response": req(query=query, documents=docs, **top_req)}
+    long_query = "서울의 계절 변화와 여행"
+    long_docs = [_long_text(SAMPLES[7] + " " + SAMPLES[8] + " ", 25000), SAMPLES[0]]
+    long = {"query": long_query, "documents": long_docs,
+            "response": req(query=long_query, documents=long_docs)}
+
+    base = {"model": model, "query": query, "documents": docs}
+    cases = [
+        ("query 빈 문자열", {**base, "query": ""}),
+        ("documents 빈 배열", {**base, "documents": []}),
+        ("빈 문자열 문서", {**base, "documents": [docs[0], ""]}),
+        ("문서 101개", {**base, "documents": [f"문서 {i}" for i in range(101)]}),
+        ("top_n 0", {**base, "top_n": 0}),
+        ("top_n 50 (문서 8개)", {**base, "top_n": 50}),
+    ]
+    edge_cases = [probe(client, headers, url, n, p) for n, p in cases]
+
+    _write(OUT_RERANK, {
+        "collected_at": datetime.now(timezone.utc).isoformat(), "model": model,
+        "query": query, "documents": docs,
+        "models_entry": models_entry(client, headers, model),
+        "full": full, "top_n": top_n, "long": long, "edge_cases": edge_cases,
+    })
+
+    scores = [r["relevance_score"] for r in full["response"]["results"]]
+    assert len(scores) == 8 and scores == sorted(scores, reverse=True)
+    assert len(top_n["response"]["results"]) == 3
+
+
+def collect_v3(client: httpx.Client, headers: dict) -> None:
+    assert all(len(s) >= 500 for s in (SAMPLES[7], SAMPLES[8])), "문단은 500자 이상이어야 한다"
+    if True:  # v3 본문 들여쓰기 유지
         single = []
         for i, text in enumerate(SAMPLES):
             for it in INPUT_TYPES:
                 payload = {"model": "kure-v3", "input": text, "encoding_format": "float"}
                 if it is not None:
                     payload["input_type"] = it
-                data = post(client, headers, payload)
+                data = post(client, headers, URL, payload)
                 single.append({
                     "text_index": i,
                     "input_type": it,
@@ -76,7 +205,7 @@ def main() -> None:
                 })
 
         idx = list(range(8))
-        data = post(client, headers, {
+        data = post(client, headers, URL, {
             "model": "kure-v3", "input": [SAMPLES[i] for i in idx],
             "input_type": "document", "dimensions": 256, "encoding_format": "float",
         })
@@ -87,7 +216,7 @@ def main() -> None:
             "embeddings": [d["embedding"] for d in sorted(data["data"], key=lambda d: d["index"])],
         }
 
-        data = post(client, headers, {
+        data = post(client, headers, URL, {
             "model": "kure-v3", "input": SAMPLES[0],
             "input_type": "query", "encoding_format": "base64",
         })
@@ -101,15 +230,25 @@ def main() -> None:
         "batch_dim256": batch,
         "base64_sample": b64,
     }
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(fixture, ensure_ascii=False))
+    _write(OUT, fixture)
 
     assert len(single) == 30
     assert all(len(s["embedding"]) == 2048 for s in single)
     assert len(batch["embeddings"]) == 8 and all(len(e) == 256 for e in batch["embeddings"])
     for e in [s["embedding"] for s in single] + batch["embeddings"]:
         assert abs(math.sqrt(sum(x * x for x in e)) - 1) < 1e-3, "L2 norm 이 1 이 아니다"
-    print(f"저장 완료: {OUT} (single={len(single)})")
+
+
+TARGETS = {"v3": collect_v3, "sparse": collect_sparse, "rerank": collect_rerank}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--target", choices=TARGETS, default="v3")
+    args = parser.parse_args()
+    headers = {"Authorization": f"Bearer {os.environ['KURE_API_KEY']}"}
+    with httpx.Client(timeout=120) as client:
+        TARGETS[args.target](client, headers)
 
 
 if __name__ == "__main__":

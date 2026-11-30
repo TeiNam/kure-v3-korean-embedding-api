@@ -11,10 +11,17 @@ import httpx
 REPEATS = 5
 QUERY = "한국어 임베딩 모델의 성능을 측정하는 짧은 질의입니다."
 DOC = "한국어 문서 임베딩 지연 시간을 재기 위한 문장입니다. " * 40
+# (이름, 경로, 요청 본문). 모델별 엔드포인트가 달라 본문까지 함께 둔다
 CASES = {
-    "질의 1건 (~30토큰)": [QUERY],
-    "문서 1건 (~500토큰)": [DOC],
-    "문서 8건 배치": [DOC] * 8,
+    "질의 1건 (~30토큰)": ("/embeddings", {"model": "kure-v3", "input": [QUERY]}),
+    "문서 1건 (~500토큰)": ("/embeddings", {"model": "kure-v3", "input": [DOC]}),
+    "문서 8건 배치": ("/embeddings", {"model": "kure-v3", "input": [DOC] * 8}),
+    "sparse 8건 (~500토큰)": (
+        "/sparse-embeddings", {"model": "kure-sparse-base", "input": [DOC] * 8, "input_type": "document"},
+    ),
+    "rerank 20문서 (~500토큰)": (
+        "/rerank", {"model": "kure-reranker-nano", "query": QUERY, "documents": [DOC] * 20},
+    ),
 }
 
 
@@ -35,13 +42,19 @@ def main() -> None:
     headers = {"Authorization": f"Bearer {keys[0]}"}
 
     with httpx.Client(base_url=args.url, headers=headers, timeout=120) as client:
-        for name, texts in CASES.items():
-            body = {"model": "kure-v3", "input": texts}
-            client.post("/embeddings", json=body).raise_for_status()  # 워밍업
+        listed = {m["id"] for m in client.get("/models").json()["data"]}
+        # 프로파일에 따라 일부 모델이 없을 수 있다: 목록에 없는 케이스는 건너뛴다
+        skipped = [n for n, (_, b) in CASES.items() if b["model"] not in listed]
+        if skipped:
+            print("건너뜀(모델 미적재): " + ", ".join(skipped))
+        for name, (path, body) in CASES.items():
+            if name in skipped:
+                continue
+            client.post(path, json=body).raise_for_status()  # 워밍업
             times = []
             for _ in range(REPEATS):
                 start = time.perf_counter()
-                client.post("/embeddings", json=body).raise_for_status()
+                client.post(path, json=body).raise_for_status()
                 times.append((time.perf_counter() - start) * 1000)
             print(f"{name}: p50={statistics.median(times):.0f}ms p95={percentile(times, 0.95):.0f}ms")
 

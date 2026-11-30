@@ -11,7 +11,8 @@ from kure_server.config import MODEL_REVISION
 def test_health_ready(client):
     r = client.get("/health")
     assert r.status_code == 200
-    assert r.json() == {"status": "ok", "model": "kure-v3", "device": "fake", "revision": MODEL_REVISION}
+    assert r.json() == {"status": "ok", "device": "fake",
+                        "models": {"kure-v3": {"status": "ready", "revision": MODEL_REVISION}}}
 
 
 def test_models_list(client, auth):

@@ -1,7 +1,7 @@
 [project]
 name = "kure-server"
 version = "0.1.0"
-description = "KURE-v3 임베딩 서버 (공식 KURE API 호환 /v1/embeddings)"
+description = "KURE 3종(임베딩·희소 임베딩·리랭크) 서버 (공식 KURE API 호환)"
 readme = "README.md"
 authors = [
     { name = "TeiNam", email = "teinam@rastalion.dev" }
@@ -29,5 +29,5 @@ dev = [
 ]
 
 [tool.pytest.ini_options]
-markers = ["model: 실제 KURE-v3 로드 필요", "official: 공식 API 키 필요"]
+markers = ["model: 실제 KURE 모델(v3·sparse·reranker) 로드 필요", "official: 공식 API 키 필요"]
 addopts = "-m 'not model and not official'"

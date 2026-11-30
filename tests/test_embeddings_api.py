@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 
 from conftest import FakeEncoder, make_settings, wait_until_ready
 from kure_server.app import create_app
+from kure_server.config import MAX_BODY_BYTES
 
 
 @pytest.fixture
@@ -95,7 +96,7 @@ def test_token_limit_boundary(post):
 
 def test_oversized_body_413(client, auth):
     r = client.post("/v1/embeddings", headers={**auth, "Content-Type": "application/json"},
-                    content=b'{"model":"kure-v3","input":"' + b"a" * 2_000_001 + b'"}')
+                    content=b'{"model":"kure-v3","input":"' + b"a" * (MAX_BODY_BYTES + 1) + b'"}')
     e = r.json()["error"]
     assert r.status_code == 413 and e["type"] == "invalid_request_error" and e["code"] is None
 
@@ -103,7 +104,7 @@ def test_oversized_body_413(client, auth):
 def test_oversized_chunked_body_413(client, auth):
     def gen():
         yield b'{"model":"kure-v3","input":"'
-        for _ in range(21):
+        for _ in range(MAX_BODY_BYTES // 100_000 + 1):
             yield b"a" * 100_000
         yield b'"}'
     r = client.post("/v1/embeddings", headers={**auth, "Content-Type": "application/json"}, content=gen())
