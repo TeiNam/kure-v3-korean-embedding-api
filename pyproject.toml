@@ -6,7 +6,7 @@ readme = "README.md"
 authors = [
     { name = "TeiNam", email = "teinam@rastalion.dev" }
 ]
-requires-python = ">=3.14"
+requires-python = ">=3.15"
 dependencies = [
     "fastapi>=0.168.4",
     "httpx>=0.29.0",
