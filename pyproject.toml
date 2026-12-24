@@ -3,6 +3,8 @@ name = "kure-server"
 version = "0.1.0"
 description = "KURE 3종(임베딩·희소 임베딩·리랭크) 서버 (공식 KURE API 호환)"
 readme = "README.md"
+license = "PolyForm-Noncommercial-1.0.0"
+license-files = ["LICENSE"]
 authors = [
     { name = "TeiNam", email = "teinam@rastalion.dev" }
 ]

@@ -1,6 +1,35 @@
-# kure-server
+# KURE v3 Korean Embedding API
+
+![Python](https://img.shields.io/badge/Python-3.15-blue.svg)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.168-009688.svg)
+![PyTorch](https://img.shields.io/badge/PyTorch-2.15-EE4C2C.svg)
+![License](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-orange.svg)
+
+[![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-FFDD00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/teinam)
 
 KURE 모델 3종(임베딩·리랭크·희소 임베딩)을 로컬(Mac mini)에서 한 프로세스로 서빙하는 서버입니다. 공식 KURE API(`https://kure.kullm.ai/api/v1/...`)와 같은 `/v1/embeddings`, `/v1/rerank`, `/v1/sparse-embeddings` 계약을 따릅니다.
+
+## Quick Start
+
+[uv](https://docs.astral.sh/uv/) 가 필요합니다. 첫 실행 때 모델 약 4.1GB 를 내려받습니다.
+
+```bash
+git clone https://github.com/TeiNam/kure-v3-korean-embedding-api.git
+cd kure-v3-korean-embedding-api
+uv sync
+sed "s/^KURE_SERVER_API_KEYS=.*/KURE_SERVER_API_KEYS=$(openssl rand -hex 32)/" .env.example > .env
+uv run --env-file .env python -m kure_server
+```
+
+다른 터미널에서 같은 폴더로 이동해 첫 호출을 보냅니다(`/health` 가 `ok` 가 될 때까지 모델 로드를 기다립니다).
+
+```bash
+KEY=$(sed -n 's/^KURE_SERVER_API_KEYS=//p' .env)
+curl -s localhost:8000/health
+curl -s localhost:8000/v1/embeddings \
+  -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
+  -d '{"model":"kure-v3","input":["안녕하세요"],"input_type":"query"}'
+```
 
 ## 1. 개요
 
@@ -151,3 +180,11 @@ Apple Silicon Mac mini, MPS, 세 모델 로드 상태. `footprint <PID>` 의 현
 벤치(`scripts/bench.py`, p50): 질의 1건 30ms, 문서 1건 286ms, 문서 8건 2.2초, sparse 8건 0.95초, rerank 20문서 1.0초.
 
 긴 입력은 `batch_size=1` 로 인코딩해 피크를 줄입니다(시간은 거의 같습니다). 임계값은 `encoder.py` 의 `LONG_TEXT_TOKENS`(v3, 2048), `sparse_encoder.py` 의 `SPARSE_LONG_TEXT_TOKENS`(512), `reranker.py` 의 `RERANK_LONG_PAIR_TOKENS`(512) 입니다. fp32 모델은 배치로 처리하면 약 1000토큰 부근에서 피크가 +3GB 까지 오르는 경우가 있어 512 로 낮췄습니다. 측정에서 피크는 약 1GB 단위로 뛰었고 토큰 수에 따라 단조롭게 늘지 않았습니다.
+
+## 9. 라이선스
+
+이 서버 코드는 [PolyForm Noncommercial 1.0.0](LICENSE) 을 따릅니다. 개인·연구·교육 등 비상업 용도로는 자유롭게 쓰고 고칠 수 있지만, 상업적 사용은 허용하지 않습니다.
+
+모델 가중치는 이 레포에 포함되지 않으며 실행 시 Hugging Face 에서 내려받습니다. 가중치에는 각 모델의 라이선스(1절 표, Apache-2.0)가 적용되고, Sparse-base 영어 헤드의 비상업 조건(1절 참고)도 그대로 따릅니다.
+
+GitHub 레포는 미러이며 PR 은 받지 않습니다.
