@@ -10,11 +10,11 @@ authors = [
 ]
 requires-python = ">=3.15"
 dependencies = [
-    "fastapi>=0.168.4",
+    "fastapi>=0.168.5",
     "httpx>=0.29.0",
-    "numpy>=2.5.4",
+    "numpy>=2.5.5",
     "sentence-transformers>=6.3.0",
-    "torch>=2.15.0",
+    "torch>=2.16.0",
     "uvicorn>=0.58.0",
 ]
 
@@ -22,7 +22,7 @@ dependencies = [
 kure-server = "kure_server.__main__:main"
 
 [build-system]
-requires = ["uv_build>=0.13.5,<0.14.0"]
+requires = ["uv_build>=0.14.0,<0.15.0"]
 build-backend = "uv_build"
 
 [dependency-groups]

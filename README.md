@@ -2,7 +2,7 @@
 
 ![Python](https://img.shields.io/badge/Python-3.15-blue.svg)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.168-009688.svg)
-![PyTorch](https://img.shields.io/badge/PyTorch-2.15-EE4C2C.svg)
+![PyTorch](https://img.shields.io/badge/PyTorch-2.16-EE4C2C.svg)
 ![License](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-orange.svg)
 
 [![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-FFDD00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/teinam)
