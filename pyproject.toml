@@ -6,7 +6,7 @@ readme = "README.md"
 license = "PolyForm-Noncommercial-1.0.0"
 license-files = ["LICENSE"]
 authors = [
-    { name = "TeiNam", email = "teinam@rastalion.dev" }
+    { name = "TeiNam" }
 ]
 requires-python = ">=3.15"
 dependencies = [

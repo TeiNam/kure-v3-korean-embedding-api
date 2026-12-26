@@ -16,4 +16,3 @@ KURE_API_KEY=<공식 키> uv run python scripts/collect_official_fixtures.py --t
 
 - 검색 효과 평가: [평가 문서](eval/2026-11-30-sparse-rerank-eval.md)
 - 지연과 메모리 측정: [측정 문서](performance.md)
-- 설계 기록: [superpowers/specs](superpowers/specs/)
