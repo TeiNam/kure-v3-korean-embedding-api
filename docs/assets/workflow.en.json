@@ -1,0 +1,153 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "From Korean documents to the best match",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "hidden"
+    },
+    "output": "en.html"
+  },
+  "lanes": [
+    {
+      "id": "app",
+      "label": "Your app"
+    },
+    {
+      "id": "kure",
+      "label": "KURE server"
+    },
+    {
+      "id": "db",
+      "label": "Your vector DB"
+    }
+  ],
+  "mainPath": [
+    "q",
+    "embq",
+    "find",
+    "rr",
+    "out"
+  ],
+  "nodes": [
+    {
+      "id": "docs",
+      "lane": "app",
+      "col": 0,
+      "type": "external",
+      "icon": "briefcase",
+      "label": "Documents",
+      "sublabel": "split into passages"
+    },
+    {
+      "id": "q",
+      "lane": "app",
+      "col": 1,
+      "type": "external",
+      "icon": "person",
+      "label": "Question",
+      "sublabel": "typed by a user"
+    },
+    {
+      "id": "out",
+      "lane": "app",
+      "col": 2,
+      "type": "frontend",
+      "icon": "success",
+      "label": "Best matches",
+      "sublabel": "sorted by score"
+    },
+    {
+      "id": "embd",
+      "lane": "kure",
+      "col": 0,
+      "type": "backend",
+      "label": "Embed passages",
+      "sublabel": "dense + sparse"
+    },
+    {
+      "id": "embq",
+      "lane": "kure",
+      "col": 1,
+      "type": "backend",
+      "label": "Embed question",
+      "sublabel": "dense + sparse"
+    },
+    {
+      "id": "rr",
+      "lane": "kure",
+      "col": 2,
+      "type": "backend",
+      "label": "Rerank",
+      "sublabel": "score each pair"
+    },
+    {
+      "id": "store",
+      "lane": "db",
+      "col": 0,
+      "type": "database",
+      "icon": "database",
+      "label": "Store vectors",
+      "sublabel": "index once"
+    },
+    {
+      "id": "find",
+      "lane": "db",
+      "col": 1,
+      "type": "database",
+      "label": "Find candidates",
+      "sublabel": "top 20–30"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "docs",
+      "to": "embd",
+      "variant": "default",
+      "fromSide": "left",
+      "toSide": "left"
+    },
+    {
+      "id": "e2",
+      "from": "embd",
+      "to": "store",
+      "variant": "default",
+      "fromSide": "left",
+      "toSide": "left"
+    },
+    {
+      "id": "e3",
+      "from": "store",
+      "to": "find",
+      "variant": "default"
+    },
+    {
+      "id": "e4",
+      "from": "q",
+      "to": "embq",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e5",
+      "from": "embq",
+      "to": "find",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e6",
+      "from": "find",
+      "to": "rr",
+      "label": "candidate texts",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e7",
+      "from": "rr",
+      "to": "out",
+      "variant": "emphasis"
+    }
+  ]
+}

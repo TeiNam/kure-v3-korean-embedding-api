@@ -1,0 +1,153 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "韓国語の文書から最適な答えまで",
+    "locale": "ja",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "hidden"
+    },
+    "output": "ja.html"
+  },
+  "lanes": [
+    {
+      "id": "app",
+      "label": "自分のアプリ"
+    },
+    {
+      "id": "kure",
+      "label": "KURE サーバー"
+    },
+    {
+      "id": "db",
+      "label": "自分のベクトル DB"
+    }
+  ],
+  "mainPath": [
+    "q",
+    "embq",
+    "find",
+    "rr",
+    "out"
+  ],
+  "nodes": [
+    {
+      "id": "docs",
+      "lane": "app",
+      "col": 0,
+      "type": "external",
+      "icon": "briefcase",
+      "label": "文書",
+      "sublabel": "段落に分割"
+    },
+    {
+      "id": "q",
+      "lane": "app",
+      "col": 1,
+      "type": "external",
+      "icon": "person",
+      "label": "質問",
+      "sublabel": "ユーザーが入力"
+    },
+    {
+      "id": "out",
+      "lane": "app",
+      "col": 2,
+      "type": "frontend",
+      "icon": "success",
+      "label": "最適な文書",
+      "sublabel": "スコア順"
+    },
+    {
+      "id": "embd",
+      "lane": "kure",
+      "col": 0,
+      "type": "backend",
+      "label": "文書を埋め込み",
+      "sublabel": "密 + 疎"
+    },
+    {
+      "id": "embq",
+      "lane": "kure",
+      "col": 1,
+      "type": "backend",
+      "label": "質問を埋め込み",
+      "sublabel": "密 + 疎"
+    },
+    {
+      "id": "rr",
+      "lane": "kure",
+      "col": 2,
+      "type": "backend",
+      "label": "リランク",
+      "sublabel": "質問と組で採点"
+    },
+    {
+      "id": "store",
+      "lane": "db",
+      "col": 0,
+      "type": "database",
+      "icon": "database",
+      "label": "ベクトル保存",
+      "sublabel": "索引は一度だけ"
+    },
+    {
+      "id": "find",
+      "lane": "db",
+      "col": 1,
+      "type": "database",
+      "label": "候補を探す",
+      "sublabel": "上位 20〜30 件"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "docs",
+      "to": "embd",
+      "variant": "default",
+      "fromSide": "left",
+      "toSide": "left"
+    },
+    {
+      "id": "e2",
+      "from": "embd",
+      "to": "store",
+      "variant": "default",
+      "fromSide": "left",
+      "toSide": "left"
+    },
+    {
+      "id": "e3",
+      "from": "store",
+      "to": "find",
+      "variant": "default"
+    },
+    {
+      "id": "e4",
+      "from": "q",
+      "to": "embq",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e5",
+      "from": "embq",
+      "to": "find",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e6",
+      "from": "find",
+      "to": "rr",
+      "label": "候補の本文",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e7",
+      "from": "rr",
+      "to": "out",
+      "variant": "emphasis"
+    }
+  ]
+}
