@@ -3,6 +3,7 @@
 __pycache__/
 *.pyc
 .pytest_cache/
+.DS_Store
 eval/.cache/
 # 개인 배포 파일(AWS EC2, NAS 터널)
 deploy/aws/
